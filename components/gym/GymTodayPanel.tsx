@@ -7,8 +7,8 @@ import { useGym } from "@/contexts/GymContext";
 import { toErrorMessage } from "@/lib/errors";
 import {
   CARDIO_MINUTES_MIN,
+  MIN_EXERCISES_PER_SESSION,
   WARMUP_MINUTES_MIN,
-  WEEKLY_WORKOUT_TARGET,
   type GymExercise,
   type GymLiftEntry,
   type GymLoadType,
@@ -74,7 +74,7 @@ function liftsFromSession(
       ? session.actualExercises
       : session.plannedExercises;
   if (!source.length) {
-    return Array.from({ length: WEEKLY_WORKOUT_TARGET }, emptyLift);
+    return [emptyLift()];
   }
   return source.map(liftToDraft);
 }
@@ -151,7 +151,7 @@ export function GymTodayPanel() {
 
   const [templateId, setTemplateId] = useState("");
   const [planLifts, setPlanLifts] = useState<LiftDraft[]>(() =>
-    Array.from({ length: WEEKLY_WORKOUT_TARGET }, emptyLift),
+    [emptyLift()],
   );
   const [planWarmup, setPlanWarmup] = useState<CardioDraft>({
     minutes: String(WARMUP_MINUTES_MIN),
@@ -299,8 +299,8 @@ export function GymTodayPanel() {
   };
 
   const onSubmitPlan = async () => {
-    if (planLifts.length < WEEKLY_WORKOUT_TARGET) {
-      toast.error(`Add at least ${WEEKLY_WORKOUT_TARGET} exercises`);
+    if (planLifts.length < MIN_EXERCISES_PER_SESSION) {
+      toast.error(`Add at least ${MIN_EXERCISES_PER_SESSION} exercise`);
       return;
     }
     const lifts = parseLifts(planLifts);
@@ -328,8 +328,8 @@ export function GymTodayPanel() {
   };
 
   const onSubmitComplete = async () => {
-    if (completeLifts.length < WEEKLY_WORKOUT_TARGET) {
-      toast.error(`Need at least ${WEEKLY_WORKOUT_TARGET} exercises`);
+    if (completeLifts.length < MIN_EXERCISES_PER_SESSION) {
+      toast.error(`Need at least ${MIN_EXERCISES_PER_SESSION} exercise`);
       return;
     }
     const lifts = parseLifts(completeLifts);
@@ -421,7 +421,7 @@ export function GymTodayPanel() {
                   : "Plan today"}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              At least {WEEKLY_WORKOUT_TARGET} resistance lifts. Enter matching
+              At least {MIN_EXERCISES_PER_SESSION} resistance lift. Enter matching
               sets as weight × reps × count on one row.
             </p>
           </div>
@@ -456,7 +456,7 @@ export function GymTodayPanel() {
             onAdd={() => setPlanLifts((rows) => [...rows, emptyLift()])}
             onRemove={(i) =>
               setPlanLifts((rows) =>
-                rows.length <= WEEKLY_WORKOUT_TARGET
+                rows.length <= MIN_EXERCISES_PER_SESSION
                   ? rows
                   : rows.filter((_, idx) => idx !== i),
               )
@@ -467,13 +467,13 @@ export function GymTodayPanel() {
             label="Warm-up"
             value={planWarmup}
             onChange={setPlanWarmup}
-            minMinutes={WARMUP_MINUTES_MIN}
+            minMinutes={0}
           />
           <CardioFields
             label="Cardio"
             value={planCardio}
             onChange={setPlanCardio}
-            minMinutes={CARDIO_MINUTES_MIN}
+            minMinutes={0}
           />
 
           <div className="flex flex-wrap gap-2">
@@ -521,7 +521,7 @@ export function GymTodayPanel() {
             onAdd={() => setCompleteLifts((rows) => [...rows, emptyLift()])}
             onRemove={(i) =>
               setCompleteLifts((rows) =>
-                rows.length <= WEEKLY_WORKOUT_TARGET
+                rows.length <= MIN_EXERCISES_PER_SESSION
                   ? rows
                   : rows.filter((_, idx) => idx !== i),
               )
@@ -532,13 +532,13 @@ export function GymTodayPanel() {
             label="Warm-up"
             value={completeWarmup}
             onChange={setCompleteWarmup}
-            minMinutes={WARMUP_MINUTES_MIN}
+            minMinutes={0}
           />
           <CardioFields
             label="Cardio"
             value={completeCardio}
             onChange={setCompleteCardio}
-            minMinutes={CARDIO_MINUTES_MIN}
+            minMinutes={0}
           />
 
           <Button
@@ -739,7 +739,7 @@ function LiftEditor({
                 variant="ghost"
                 className="self-start"
                 onClick={() => onRemove(index)}
-                disabled={lifts.length <= WEEKLY_WORKOUT_TARGET}
+                disabled={lifts.length <= MIN_EXERCISES_PER_SESSION}
                 aria-label="Remove exercise"
               >
                 <Trash2 size={14} />

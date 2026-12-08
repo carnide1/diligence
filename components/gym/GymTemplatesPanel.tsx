@@ -8,8 +8,8 @@ import { toErrorMessage } from "@/lib/errors";
 import { collectUniqueTags, filterExercises } from "@/lib/gymValidate";
 import {
   CARDIO_MINUTES_MIN,
+  MIN_EXERCISES_PER_SESSION,
   WARMUP_MINUTES_MIN,
-  WEEKLY_WORKOUT_TARGET,
   type GymTemplate,
 } from "@/types/gym";
 import { Button } from "@/components/ui/Button";
@@ -91,8 +91,8 @@ export function GymTemplatesPanel() {
       toast.error("Name is required");
       return;
     }
-    if (form.exerciseIds.length < WEEKLY_WORKOUT_TARGET) {
-      toast.error(`Pick at least ${WEEKLY_WORKOUT_TARGET} exercises`);
+    if (form.exerciseIds.length < MIN_EXERCISES_PER_SESSION) {
+      toast.error(`Pick at least ${MIN_EXERCISES_PER_SESSION} exercise`);
       return;
     }
     const warmupMinutesTarget = Number(form.warmupMinutesTarget);
@@ -228,7 +228,7 @@ export function GymTemplatesPanel() {
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium text-muted">
               Exercises ({form.exerciseIds.length} selected, min{" "}
-              {WEEKLY_WORKOUT_TARGET})
+              {MIN_EXERCISES_PER_SESSION})
             </legend>
             {exercises.length === 0 ? (
               <p className="text-xs text-faint">Add exercises first.</p>
