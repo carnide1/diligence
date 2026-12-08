@@ -105,16 +105,76 @@ describe("gymValidate", () => {
   const warmup = { minutes: 5, calories: 20, machine: "bike" };
   const cardio = { minutes: 20, calories: 150, machine: "treadmill" };
 
-  it("requires shape: 5 lifts, warmup 5+, cardio 20+", () => {
-    const bad = validateSessionShape({
-      exercises: five.slice(0, 4),
+  it("rejects sessions with 0 exercises", () => {
+    const result = validateSessionShape({
+      exercises: [],
       warmup,
       cardio,
     });
-    assert.equal(bad.ok, false);
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.ok(result.reasons.some(r => r.includes("at least 1 exercise")));
+    }
+  });
 
-    const ok = validateSessionShape({ exercises: five, warmup, cardio });
-    assert.equal(ok.ok, true);
+  it("accepts session with 1 exercise", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup,
+      cardio,
+    });
+    assert.equal(result.ok, true);
+  });
+
+  it("accepts session with 0 warmup", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup: { minutes: 0, calories: 0, machine: "" },
+      cardio,
+    });
+    assert.equal(result.ok, true);
+  });
+
+  it("accepts session with 0 cardio", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup,
+      cardio: { minutes: 0, calories: 0, machine: "" },
+    });
+    assert.equal(result.ok, true);
+  });
+
+  it("accepts session with 0 warmup and 0 cardio", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup: { minutes: 0, calories: 0, machine: "" },
+      cardio: { minutes: 0, calories: 0, machine: "" },
+    });
+    assert.equal(result.ok, true);
+  });
+
+  it("rejects warmup with minutes but missing machine", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup: { minutes: 5, calories: 20, machine: "" },
+      cardio: { minutes: 0, calories: 0, machine: "" },
+    });
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.ok(result.reasons.some(r => r.includes("machine name")));
+    }
+  });
+
+  it("rejects cardio with minutes but missing calories", () => {
+    const result = validateSessionShape({
+      exercises: [five[0]!],
+      warmup: { minutes: 0, calories: 0, machine: "" },
+      cardio: { minutes: 20, calories: 0, machine: "treadmill" },
+    });
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.ok(result.reasons.some(r => r.includes("calorie count")));
+    }
   });
 
   it("rejects duplicate exercises", () => {

@@ -5,9 +5,7 @@ import type {
   GymSet,
 } from "@/types/gym";
 import {
-  CARDIO_MINUTES_MIN,
-  WARMUP_MINUTES_MIN,
-  WEEKLY_WORKOUT_TARGET,
+  MIN_EXERCISES_PER_SESSION,
   liftVolume,
 } from "@/types/gym";
 
@@ -58,9 +56,9 @@ export function validateSessionShape(args: {
   const reasons: string[] = [];
   const { exercises, warmup, cardio } = args;
 
-  if (exercises.length < WEEKLY_WORKOUT_TARGET) {
+  if (exercises.length < MIN_EXERCISES_PER_SESSION) {
     reasons.push(
-      `Need at least ${WEEKLY_WORKOUT_TARGET} resistance exercises (have ${exercises.length}).`,
+      `Need at least ${MIN_EXERCISES_PER_SESSION} exercise (have ${exercises.length}).`,
     );
   }
 
@@ -83,23 +81,27 @@ export function validateSessionShape(args: {
     if (reasons.length) break;
   }
 
-  if (!isValidNumber(warmup.minutes) || warmup.minutes < WARMUP_MINUTES_MIN) {
-    reasons.push(`Warm-up must be at least ${WARMUP_MINUTES_MIN} minutes.`);
+  if (!isValidNumber(warmup.minutes) || warmup.minutes < 0) {
+    reasons.push("Warm-up minutes must be a non-negative number.");
   }
-  if (!isValidNumber(warmup.calories) || warmup.calories <= 0) {
-    reasons.push("Warm-up needs a calorie count greater than zero.");
+  if (warmup.minutes > 0) {
+    if (!isValidNumber(warmup.calories) || warmup.calories <= 0) {
+      reasons.push("Warm-up needs a calorie count greater than zero.");
+    }
+    if (!warmup.machine?.trim()) {
+      reasons.push("Warm-up needs a machine name.");
+    }
   }
-  if (!warmup.machine?.trim()) {
-    reasons.push("Warm-up needs a machine name.");
+  if (!isValidNumber(cardio.minutes) || cardio.minutes < 0) {
+    reasons.push("Cardio minutes must be a non-negative number.");
   }
-  if (!isValidNumber(cardio.minutes) || cardio.minutes < CARDIO_MINUTES_MIN) {
-    reasons.push(`Cardio must be at least ${CARDIO_MINUTES_MIN} minutes.`);
-  }
-  if (!isValidNumber(cardio.calories) || cardio.calories <= 0) {
-    reasons.push("Cardio needs a calorie count greater than zero.");
-  }
-  if (!cardio.machine?.trim()) {
-    reasons.push("Cardio needs a machine name.");
+  if (cardio.minutes > 0) {
+    if (!isValidNumber(cardio.calories) || cardio.calories <= 0) {
+      reasons.push("Cardio needs a calorie count greater than zero.");
+    }
+    if (!cardio.machine?.trim()) {
+      reasons.push("Cardio needs a machine name.");
+    }
   }
 
   return reasons.length ? { ok: false, reasons } : { ok: true };

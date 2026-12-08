@@ -129,6 +129,7 @@ export type GymMotivation = {
 };
 
 export const WEEKLY_WORKOUT_TARGET = 5;
+export const MIN_EXERCISES_PER_SESSION = 1;
 export const WARMUP_MINUTES_MIN = 5;
 export const CARDIO_MINUTES_MIN = 20;
 
